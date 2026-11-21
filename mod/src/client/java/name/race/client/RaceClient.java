@@ -2,16 +2,12 @@ package name.race.client;
 
 import net.fabricmc.api.ClientModInitializer;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.WebSocket;
-
 public class RaceClient implements ClientModInitializer {
+	static final String URI_STRING = "ws://localhost:8080/ws";
+	private RaceWebSocket webSocket;
+
 	@Override
 	public void onInitializeClient() {
-		HttpClient httpClient = HttpClient.newHttpClient();
-
-		httpClient.newWebSocketBuilder()
-				.buildAsync(URI.create("ws://localhost:8080/ws"), new WebSocket.Listener() {});
+		webSocket = new RaceWebSocket(URI_STRING);
 	}
 }
