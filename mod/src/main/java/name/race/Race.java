@@ -13,14 +13,21 @@ public class Race implements ModInitializer {
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	private static final String BACKEND_URI = "ws://localhost:8080/ws";
+
 	@Override
 	public void onInitialize() {
+		RaceWebSocket ws = new RaceWebSocket(BACKEND_URI);
+
 		AchievementCallback.EVENT.register((player, advancement) -> {
 			boolean announced = advancement.value().display()
 					.map(DisplayInfo::announceToChat)
 					.orElse(false);
 			if (announced) {
-				LOGGER.info("{} earned advancement: {}", player.getName().getString(), advancement.id());
+				String playerName = player.getName().getString();
+				String advancementId = advancement.id().toString();
+				LOGGER.info("[RACE] {} earned advancement: {}", playerName, advancementId);
+				ws.send(playerName + " earned advancement: " + advancementId);
 			}
 		});
 	}
