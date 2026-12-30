@@ -32,6 +32,12 @@ public class RaceMessages {
         return o.toString();
     }
 
+    public static String startRace() {
+        JsonObject o = new JsonObject();
+        o.addProperty("type", "start_race");
+        return o.toString();
+    }
+
     public static JsonObject parse(String json) {
         return JsonParser.parseString(json).getAsJsonObject();
     }

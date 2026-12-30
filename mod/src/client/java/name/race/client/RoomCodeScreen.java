@@ -1,5 +1,7 @@
 package name.race.client;
 
+import name.race.Race;
+import name.race.RaceMessages;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -20,14 +22,19 @@ public class RoomCodeScreen extends Screen {
         int centerY = this.height / 2;
 
         addRenderableWidget(Button.builder(
+                Component.literal("Start Race"),
+                btn -> Race.WS.send(RaceMessages.startRace())
+        ).bounds(centerX - 101, centerY + 20, 202, 20).build());
+
+        addRenderableWidget(Button.builder(
                 Component.literal("Copy Code"),
                 btn -> Minecraft.getInstance().keyboardHandler.setClipboard(code)
-        ).bounds(centerX - 101, centerY + 20, 98, 20).build());
+        ).bounds(centerX - 101, centerY + 46, 98, 20).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal("Done"),
                 btn -> onClose()
-        ).bounds(centerX + 3, centerY + 20, 98, 20).build());
+        ).bounds(centerX + 3, centerY + 46, 98, 20).build());
     }
 
     @Override

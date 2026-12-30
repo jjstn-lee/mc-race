@@ -143,6 +143,11 @@ func (h *Hub) broadcast(roomCode string, msg []byte) {
 	}
 }
 
+func (h *Hub) broadcastToRoom(roomCode string, payload any) {
+	data, _ := json.Marshal(payload)
+	h.broadcast(roomCode, data)
+}
+
 func (h *Hub) handleMessage(client *Client, raw []byte) {
 	var msg map[string]string
 	if err := json.Unmarshal(raw, &msg); err != nil {
@@ -191,6 +196,18 @@ func (h *Hub) handleMessage(client *Client, raw []byte) {
 		})
 		h.broadcast(client.roomCode, reply)
 		log.Printf("%s earned %s", client.playerName, displayName)
+
+	case "start_race":
+		if client.roomCode == "" {
+			sendError(client, "must be in a room to start a race")
+			return
+		}
+		seed := rand.Int63()
+		h.broadcastToRoom(client.roomCode, map[string]any{
+			"type": "race_started",
+			"seed": seed,
+		})
+		log.Printf("%s started race in room %s with seed %d", client.playerName, client.roomCode, seed)
 
 	default:
 		log.Printf("Unknown message type '%s' from %s", msg["type"], client.conn.RemoteAddr())
