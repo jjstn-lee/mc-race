@@ -30,8 +30,15 @@ bin/
 
 # fabric
 
-
 run/
+
+# minecraft/fabric reference source (large, not project code)
+
+mc-reference/
+
+# claude code local settings (machine-specific, may contain personal paths)
+
+.claude/settings.local.json
 
 # java
 
