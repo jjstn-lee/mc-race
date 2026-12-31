@@ -143,6 +143,24 @@ func (h *Hub) broadcast(roomCode string, msg []byte) {
 	}
 }
 
+func (h *Hub) broadcastExcept(roomCode string, skip *Client, msg []byte) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	room, ok := h.rooms[roomCode]
+	if !ok {
+		return
+	}
+	for _, member := range room.members {
+		if member == skip {
+			continue
+		}
+		select {
+		case member.send <- msg:
+		default:
+		}
+	}
+}
+
 func (h *Hub) broadcastToRoom(roomCode string, payload any) {
 	data, _ := json.Marshal(payload)
 	h.broadcast(roomCode, data)
@@ -194,7 +212,7 @@ func (h *Hub) handleMessage(client *Client, raw []byte) {
 			"advancementId": advId,
 			"displayName":   displayName,
 		})
-		h.broadcast(client.roomCode, reply)
+		h.broadcastExcept(client.roomCode, client, reply)
 		log.Printf("%s earned %s", client.playerName, displayName)
 
 	case "start_race":
